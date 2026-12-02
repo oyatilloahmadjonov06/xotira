@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#f4efe6">
+<title>Xotira o'yini</title>
+<style>
+:root{--bg:#f4efe6;--ink:#2b2a33;--muted:#7a7685;--card:#ffffff;--back1:#ff9f9f;--back2:#ffc66d;--accent:#ff7a59;--ok:#2fb36d;--bad:#e5484d;--face:#ffffff;--facetext:#2b2a33;--shadow:0 6px 0 rgba(0,0,0,.12);--radius:16px}
+body.t2{--bg:#0b0b1e;--ink:#e9e7ff;--muted:#8d89c7;--back1:#7c3aed;--back2:#06b6d4;--accent:#22d3ee;--face:#14143a;--facetext:#7ff5ff;--shadow:0 0 18px rgba(34,211,238,.45);--ok:#34d399;--bad:#fb7185}
+body.t3{--bg:#0a0a0a;--ink:#f3e7c4;--muted:#9c8a57;--back1:#2a2310;--back2:#4a3a12;--accent:#e0b84c;--face:#17130a;--facetext:#f6d77a;--shadow:0 0 0 1px #e0b84c,0 6px 0 rgba(224,184,76,.25);--ok:#8bd17c;--bad:#ff5a4f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .5s,color .5s;overflow:hidden;touch-action:manipulation}
+#app{max-width:480px;height:100%;margin:0 auto;padding:14px 14px 18px;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;font-weight:700;min-height:34px}
+.pill{padding:6px 12px;border-radius:99px;background:rgba(127,127,127,.15);font-size:14px}
+#bar{height:8px;border-radius:99px;background:rgba(127,127,127,.2);overflow:hidden;margin:10px 0}
+#barfill{height:100%;width:0;background:var(--accent);border-radius:99px}
+#msg{text-align:center;font-size:22px;font-weight:800;min-height:64px;display:flex;align-items:center;justify-content:center;line-height:1.2;padding:0 6px}
+#msg small{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-top:2px}
+#stagewrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+#board{position:relative;width:100%}
+.card{position:absolute;perspective:700px;cursor:pointer;transition:left var(--sw,.5s) cubic-bezier(.5,0,.2,1),top var(--sw,.5s) cubic-bezier(.5,0,.2,1)}
+.card .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s}
+.card.up .in{transform:rotateY(180deg)}
+.card .f,.card .b{position:absolute;inset:0;border-radius:var(--radius);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.card .b{background:linear-gradient(135deg,var(--back1),var(--back2));font-size:28px;color:rgba(255,255,255,.85)}
+.card .f{background:var(--face);color:var(--facetext);transform:rotateY(180deg);font-weight:900;font-size:min(9vw,40px)}
+.card.good .f{outline:4px solid var(--ok)}
+.card.bad .f{outline:4px solid var(--bad)}
+.card.lift{z-index:5}
+.card.lift .in{transition:transform .45s,scale .2s;scale:1.07}
+.btn{display:block;width:100%;border:0;border-radius:18px;padding:16px;font-size:19px;font-weight:800;background:var(--accent);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.2);cursor:pointer}
+body.t3 .btn,body.t2 .btn{color:#0a0a0a}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.screen{display:none;flex-direction:column;gap:14px;justify-content:center;flex:1;text-align:center}
+.screen.on{display:flex}
+.screen h1{font-size:34px;margin:0}
+.screen p{margin:0;color:var(--muted);line-height:1.45}
+.steps{display:flex;gap:8px;justify-content:center}
+.steps div{flex:1;padding:12px 6px;border-radius:14px;background:rgba(127,127,127,.14);font-weight:700;font-size:14px}
+.steps b{display:block;font-size:22px}
+.note{font-size:12px;color:var(--muted)}
+.big{font-size:56px}
+.idbox{font-family:ui-monospace,Consolas,monospace;font-size:22px;letter-spacing:2px;padding:12px;border-radius:14px;background:rgba(127,127,127,.15)}
+#game{display:none;flex-direction:column;flex:1;min-height:0}
+#game.on{display:flex}
+</style>
+</head>
+<body class="t1">
+<div id="app">
+
+<section id="home" class="screen on">
+  <div class="big">🧠</div>
+  <h1>Xotira o'yini</h1>
+  <p>Raqamlarni eslab qol. Ular yopiladi va aralashadi. Keyin so'raladigan raqam qayerda ekanini top. <b>Bitta xato bo'lsa, o'yin tugaydi.</b></p>
+  <div class="steps"><div><b>4</b>raqam</div><div><b>8</b>raqam</div><div><b>12</b>raqam</div></div>
+  <button class="btn" id="start">Boshlash</button>
+  <div class="note">Sinov versiyasi · bepul · sovg'asiz</div>
+</section>
+
+<div id="game">
+  <header><span class="pill" id="stagepill">1-bosqich</span><span class="pill" id="prog"></span></header>
+  <div id="bar"><div id="barfill"></div></div>
+  <div id="msg"></div>
+  <div id="stagewrap"><div id="board"></div></div>
+</div>
+
+<section id="over" class="screen">
+  <div class="big" id="overicon">😕</div>
+  <h1 id="overtitle"></h1>
+  <p id="overtext"></p>
+  <button class="btn" id="again">Qaytadan o'ynash</button>
+</section>
+
+<section id="win" class="screen">
+  <div class="big">🏆</div>
+  <h1>Hamma bosqichdan o'tding!</h1>
+  <p>Sinov versiyasida sovg'a yo'q. Rasmiy versiyada shu yerda tekshiruv ID'si chiqadi.</p>
+  <div class="idbox" id="gid"></div>
+  <button class="btn" id="again2">Yana o'ynash</button>
+</section>
+
+</div>
+<script>
+(function(){
+"use strict";
+var SPEED = 1;
+try{ var q=new URLSearchParams(location.search).get("speed"); if(q) SPEED=Math.max(0.01,parseFloat(q)||1); }catch(e){}
+
+/* Bosqichlar: n raqam, ustun/qator, ko'rsatish (s), aralashtirish soni, javob vaqti (s) */
+var STAGES=[
+  {n:4, cols:2, rows:2, show:10, swaps:2, sw:750, ans:12, theme:"t1"},
+  {n:8, cols:4, rows:2, show:14, swaps:5, sw:600, ans:12, theme:"t2"},
+  {n:12,cols:4, rows:3, show:18, swaps:8, sw:500, ans:12, theme:"t3"}
+];
+var GAP=10;
+
+function rnd(n){ // 0..n-1, crypto
+  if(window.crypto&&crypto.getRandomValues){var a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n,x;do{crypto.getRandomValues(a);x=a[0];}while(x>=lim);return x%n;}
+  return Math.floor(Math.random()*n);
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function pick(n){var pool=[];for(var i=1;i<=99;i++)pool.push(i);return shuffle(pool).slice(0,n);}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms*SPEED);});}
+
+var $=function(id){return document.getElementById(id);};
+var board=$("board"), msg=$("msg"), barfill=$("barfill");
+var state={run:0,si:0,cards:[],busy:false,asked:[],qi:0,timer:null,over:false};
+window.__game=state; // sinov uchun
+
+function show(id){["home","over","win"].forEach(function(s){$(s).classList.remove("on");});$("game").classList.remove("on");
+  if(id==="game")$("game").classList.add("on");else $(id).classList.add("on");}
+function setMsg(t,s){msg.innerHTML=t+(s?"<small>"+s+"</small>":"");}
+function bar(frac,ms,linear){barfill.style.transition=ms?("width "+(ms*SPEED)+"ms "+(linear?"linear":"ease")):"none";barfill.style.width=(frac*100)+"%";}
+
+function layout(st){
+  var W=board.parentElement.clientWidth, H=board.parentElement.clientHeight;
+  var cw=(W-GAP*(st.cols-1))/st.cols;
+  var ch=Math.min(cw*1.15,(H-GAP*(st.rows-1))/st.rows);
+  cw=Math.min(cw,ch/1.0);
+  var totalW=cw*st.cols+GAP*(st.cols-1), totalH=ch*st.rows+GAP*(st.rows-1);
+  board.style.width=totalW+"px";board.style.height=totalH+"px";
+  state.geo={cw:cw,ch:ch};
+  state.cards.forEach(place);
+}
+function place(c){var g=state.geo,st=STAGES[state.si];
+  var col=c.slot%st.cols,row=Math.floor(c.slot/st.cols);
+  c.el.style.width=g.cw+"px";c.el.style.height=g.ch+"px";
+  c.el.style.left=(col*(g.cw+GAP))+"px";c.el.style.top=(row*(g.ch+GAP))+"px";}
+
+function build(st){
+  board.innerHTML="";state.cards=[];
+  var nums=pick(st.n), slots=[];for(var i=0;i<st.n;i++)slots.push(i);shuffle(slots);
+  nums.forEach(function(num,i){
+    var el=document.createElement("div");el.className="card";
+    el.innerHTML='<div class="in"><div class="b">?</div><div class="f">'+num+'</div></div>';
+    var c={num:num,slot:slots[i],el:el,done:false};
+    el.addEventListener("pointerdown",function(ev){ev.preventDefault();onTap(c);});
+    board.appendChild(el);state.cards.push(c);
+  });
+  layout(st);
+}
+window.addEventListener("resize",function(){if(state.cards.length)layout(STAGES[state.si]);});
+
+function flipAll(up){state.cards.forEach(function(c){c.el.classList.toggle("up",!!up);});}
+
+async function runStage(){
+  var run=state.run, st=STAGES[state.si];
+  document.body.className=st.theme;
+  document.querySelector('meta[name=theme-color]').setAttribute("content",getComputedStyle(document.body).getPropertyValue("--bg").trim()||"#000");
+  $("stagepill").textContent=(state.si+1)+"-bosqich";
+  $("prog").textContent="";
+  state.busy=true;state.over=false;state.mode="intro";
+  show("game");
+  board.style.setProperty("--sw",(st.sw*SPEED)+"ms");
+  build(st);
+  setMsg((state.si+1)+"-bosqich","Tayyor bo'l!");
+  bar(0,0);
+  await wait(1100); if(run!==state.run)return;
+  // 1) ko'rsatish
+  flipAll(true);state.mode="show";
+  setMsg("Raqamlarni eslab qol","Joylashuvini ham kuzat");
+  bar(1,0);void barfill.offsetWidth;bar(0,st.show*1000,true);
+  await wait(st.show*1000); if(run!==state.run)return;
+  // 2) yopish
+  flipAll(false);state.mode="hide";
+  setMsg("Ko'zingni uzma!","Kartalar aralashadi");
+  await wait(900); if(run!==state.run)return;
+  // 3) aralashtirish
+  state.mode="shuffle";
+  var last=[-1,-1];
+  for(var k=0;k<st.swaps;k++){
+    var a,b;do{a=rnd(st.n);b=rnd(st.n);}while(a===b||(a===last[0]&&b===last[1])||(a===last[1]&&b===last[0]));
+    last=[a,b];
+    var ca=state.cards.filter(function(c){return c.slot===a;})[0],cb=state.cards.filter(function(c){return c.slot===b;})[0];
+    ca.el.classList.add("lift");cb.el.classList.add("lift");
+    var t=ca.slot;ca.slot=cb.slot;cb.slot=t;place(ca);place(cb);
+    await wait(st.sw+120); if(run!==state.run)return;
+    ca.el.classList.remove("lift");cb.el.classList.remove("lift");
+  }
+  await wait(250);
+  // 4) savollar
+  state.asked=shuffle(state.cards.slice());state.qi=0;
+  ask();
+}
+
+function ask(){
+  var st=STAGES[state.si],c=state.asked[state.qi],run=state.run;
+  $("prog").textContent=(state.qi+1)+" / "+st.n;
+  state.mode="ask";state.busy=false;
+  setMsg("Raqam <span style='font-size:34px;color:var(--accent)'>"+c.num+"</span> qayerda?");
+  bar(1,0);void barfill.offsetWidth;bar(0,st.ans*1000,true);
+  clearTimeout(state.timer);
+  state.timer=setTimeout(function(){ if(run===state.run&&state.mode==="ask") lose("Vaqt tugadi",c,null); },st.ans*1000*SPEED);
+}
+
+function onTap(c){
+  if(state.mode!=="ask"||state.busy||c.done)return;
+  state.busy=true;clearTimeout(state.timer);
+  var want=state.asked[state.qi];
+  c.el.classList.add("up");
+  if(c===want){
+    c.el.classList.add("good");c.done=true;state.qi++;
+    bar(0,0);
+    if(state.qi>=STAGES[state.si].n){ state.mode="done"; setTimeout(stageDone,700*SPEED); }
+    else setTimeout(ask,650*SPEED);
+  }else{
+    lose("Xato!",want,c);
+  }
+}
+
+function lose(title,want,tapped){
+  state.mode="over";state.over=true;clearTimeout(state.timer);bar(0,0);
+  if(tapped){tapped.el.classList.add("bad");}
+  want.el.classList.add("up","good");
+  if(navigator.vibrate)try{navigator.vibrate(200);}catch(e){}
+  setMsg(title,"To'g'ri joyi ko'rsatildi");
+  var run=state.run,si=state.si;
+  setTimeout(function(){
+    if(run!==state.run)return;
+    $("overicon").textContent="😕";
+    $("overtitle").textContent=title;
+    $("overtext").textContent=(si+1)+"-bosqichda to'xtading. "+(si>0?"Oldingi bosqich(lar)dan o'tgansan, yaxshi natija!":"Yana urinib ko'r, har safar raqamlar yangi.");
+    show("over");
+  },1600*SPEED);
+}
+
+function stageDone(){
+  if(state.si>=STAGES.length-1){ return win(); }
+  setMsg("Barakalla! ✅",(state.si+1)+"-bosqich tugadi");
+  setTimeout(function(){state.si++;runStage();},1200*SPEED);
+}
+
+function win(){
+  document.body.className="t3";
+  var abc="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",id="";for(var i=0;i<8;i++)id+=abc[rnd(abc.length)];
+  $("gid").textContent=id.slice(0,4)+"-"+id.slice(4);
+  show("win");
+}
+
+function start(){state.run++;state.si=0;document.body.className="t1";runStage();}
+$("start").addEventListener("click",start);
+$("again").addEventListener("click",start);
+$("again2").addEventListener("click",start);
+})();
+</script>
+</body>
+</html>
