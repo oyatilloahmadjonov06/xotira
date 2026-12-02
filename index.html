@@ -101,7 +101,7 @@ function rnd(n){ // 0..n-1, crypto
   return Math.floor(Math.random()*n);
 }
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t;}return a;}
-function pick(n){var pool=[];for(var i=1;i<=99;i++)pool.push(i);return shuffle(pool).slice(0,n);}
+function pick(n){var pool=[];for(var i=1;i<=12;i++)pool.push(i);return shuffle(pool).slice(0,n);}
 function wait(ms){return new Promise(function(r){setTimeout(r,ms*SPEED);});}
 
 var $=function(id){return document.getElementById(id);};
