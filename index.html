@@ -51,10 +51,10 @@ body.t3 .btn,body.t2 .btn{color:#0a0a0a}
 <div id="app">
 
 <section id="home" class="screen on">
-  <div class="big">🧠</div>
+  <img src="logo.png" alt="uzboai" style="height:44px;width:auto;margin:0 auto;display:block">
   <h1>Xotira o'yini</h1>
-  <p>Raqamlarni eslab qol. Ular yopiladi va aralashadi. Keyin so'raladigan raqam qayerda ekanini top. <b>Bitta xato bo'lsa, o'yin tugaydi.</b></p>
-  <div class="steps"><div><b>4</b>raqam</div><div><b>8</b>raqam</div><div><b>12</b>raqam</div></div>
+  <p>Raqamlarni va joylarini eslab qol. Ular yopiladi. Keyin so'raladigan raqam qayerda ekanini top. <b>Bitta xato bo'lsa, o'yin tugaydi.</b></p>
+  <div class="steps"><div><b>4</b>raqam</div><div><b>6</b>raqam</div><div><b>8</b>raqam</div></div>
   <button class="btn" id="start">Boshlash</button>
   <div class="note">Sinov versiyasi · bepul · sovg'asiz</div>
 </section>
@@ -165,7 +165,7 @@ async function runStage(){
   await wait(st.show*1000); if(run!==state.run)return;
   // 2) yopish
   flipAll(false);state.mode="hide";
-  setMsg("Ko'zingni uzma!","Kartalar aralashadi");
+  setMsg("Raqamlar yopildi","Eslab qol, hozir so'raladi");
   await wait(900); if(run!==state.run)return;
   // 3) aralashtirish
   state.mode="shuffle";
